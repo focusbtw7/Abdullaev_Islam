@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>РАКЕТОСТРОЕНИЕ • Сэнку Исигами</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --white: #ffffff;
+            --black: #000000;
+            --gray-dark: #1a1a1a;
+            --gray-mid: #333333;
+            --gray-light: #666666;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        a, button, [onclick], .card, .gallery-item, .stat-card,
+        .timeline-content, .accordion-header, .side-nav-dot,
+        .social-link, .logo, .modal-close, .nav-links a {
+            cursor: none;
+        }
+
+        .cursor {
+            position: fixed;
+            width: 16px;
+            height: 16px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100000;
+            transition: transform 0.15s ease, opacity 0.2s ease, background 0.3s ease;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+        }
+
+        .cursor-follower {
+            position: fixed;
+            width: 36px;
+            height: 36px;
+            border: 2px solid rgba(255,255,255,0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            /* НЕ добавляем transition на left/top — этим управляет RAF-цикл */
+            transition: opacity 0.2s ease, border-color 0.3s ease, background 0.3s ease;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+        }
+
+        .cursor.visible { opacity: 1; }
+        .cursor-follower.visible { opacity: 1; }
+
+        .cursor.hovered {
+            transform: translate(-50%, -50%) scale(0.5);
+        }
+        .cursor-follower.hovered {
+            border-color: rgba(255,255,255,1);
+            background: rgba(255,255,255,0.08);
+        }
+
+        /* Светлая тема — курсор чёрный */
+        body.light-theme .cursor {
+            background: rgba(0,0,0,0.9);
+        }
+        body.light-theme .cursor-follower {
+            border-color: rgba(0,0,0,0.6);
+        }
+        body.light-theme .cursor-follower.hovered {
+            border-color: rgba(0,0,0,1);
+            background: rgba(0,0,0,0.06);
+        }
+
+        .grid-bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 100px 100px;
+            animation: gridMove 20s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100px); }
+        }
+
+        .particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--white);
+            opacity: 0.5;
+            animation: particleFloat 15s infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { transform: translateY(100vh) translateX(0) scale(0); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) translateX(50px) scale(1); opacity: 0; }
+        }
+
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 30px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5em;
+            font-weight: 900;
+            letter-spacing: 3px;
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 100% { text-shadow: 0 0 5px var(--white); }
+            50% { text-shadow: 2px 2px 5px var(--white), -2px -2px 5px var(--white); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--white);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after { width: 100%; }
+
+        .container {
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 8em;
+            font-weight: 900;
+            text-align: center;
+            letter-spacing: 10px;
+            animation: fadeInScale 1.5s ease-out;
+            position: relative;
+            z-index: 100;
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .rocket-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 50;
+            width: 250px;
+            height: 500px;
+            pointer-events: none;
+        }
+
+        .rocket {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .section {
+            min-height: 100vh;
+            padding: 100px 50px;
+            position: relative;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4em;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 80px;
+            letter-spacing: 5px;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ===== КАРТОЧКИ С КЛИКОМ ===== */
+        .card {
+            background: linear-gradient(135deg, var(--gray-dark), var(--black));
+            border: 2px solid var(--white);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .card:hover::before { left: 100%; }
+
+        .card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 20px 60px rgba(255,255,255,0.2);
+        }
+
+        .card-click-hint {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            font-size: 0.75em;
+            opacity: 0.4;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover .card-click-hint {
+            opacity: 0.9;
+        }
+
+        .card-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 6em;
+            font-weight: 900;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            opacity: 0.1;
+        }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .card-text {
+            font-size: 1.1em;
+            line-height: 1.8;
+            opacity: 0.9;
+        }
+
+        .senku-section {
+            min-height: 100vh;
+            padding: 100px 50px;
+            display: flex;
+            align-items: center;
+            gap: 80px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .senku-image {
+            flex: 1;
+            position: relative;
+        }
+
+        .senku-frame {
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 3/4;
+            border: 3px solid var(--white);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(255,255,255,0.2);
+            background: var(--gray-dark);
+        }
+
+        .senku-frame::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+            z-index: 1;
+        }
+
+        @keyframes shimmer {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .senku-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(1.2);
+        }
+
+        .senku-content { flex: 1; }
+
+        .senku-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5em;
+            font-weight: 900;
+            margin-bottom: 30px;
+            letter-spacing: 3px;
+        }
+
+        .senku-subtitle {
+            font-size: 1.5em;
+            opacity: 0.7;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .senku-text {
+            font-size: 1.2em;
+            line-height: 2;
+            margin-bottom: 20px;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .btn {
+            padding: 20px 40px;
+            background: var(--black);
+            color: var(--white);
+            border: 2px solid var(--white);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: var(--white);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        .btn:hover::before {
+            width: 500px;
+            height: 500px;
+        }
+
+        .btn:hover {
+            color: var(--black);
+        }
+
+        .btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .timeline {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            padding: 50px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--white);
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 80px;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(odd) { flex-direction: row; }
+        .timeline-item:nth-child(even) { flex-direction: row-reverse; }
+
+        .timeline-content {
+            flex: 1;
+            padding: 30px;
+            background: var(--gray-dark);
+            border: 2px solid var(--white);
+            position: relative;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .timeline-content:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 40px rgba(255,255,255,0.2);
+        }
+
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            background: var(--white);
+            border-radius: 50%;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            box-shadow: 0 0 20px var(--white);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.3); }
+        }
+
+        .timeline-year {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2em;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            max-width: 1400px;
+            margin: 80px auto;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 40px;
+            background: var(--gray-dark);
+            border: 2px solid var(--white);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 60px rgba(255,255,255,0.3);
+        }
+
+        .stat-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4em;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.2em;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            aspect-ratio: 1;
+            border: 2px solid var(--white);
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            background: var(--gray-dark);
+        }
+
+        .gallery-item::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--black);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1;
+        }
+
+        .gallery-item:hover::before { opacity: 0.7; }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(1.2);
+            transition: transform 0.5s;
+        }
+
+        .gallery-item:hover img { transform: scale(1.2); }
+
+        .gallery-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            opacity: 0;
+            transition: opacity 0.3s;
+            text-align: center;
+        }
+
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+        .accordion {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .accordion-item {
+            margin-bottom: 20px;
+            border: 2px solid var(--white);
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            padding: 25px 30px;
+            background: var(--gray-dark);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .accordion-header:hover { background: var(--gray-mid); }
+
+        .accordion-icon {
+            font-size: 1.5em;
+            transition: transform 0.3s;
+        }
+
+        .accordion-item.active .accordion-icon { transform: rotate(180deg); }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s;
+            background: var(--black);
+        }
+
+        .accordion-item.active .accordion-content { max-height: 1000px; }
+
+        .accordion-body {
+            padding: 30px;
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--white);
+            z-index: 9999;
+            transform-origin: left;
+            box-shadow: 0 0 10px var(--white);
+            width: 0;
+        }
+
+        .side-nav {
+            position: fixed;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .side-nav-dot {
+            width: 12px;
+            height: 12px;
+            background: transparent;
+            border: 2px solid var(--white);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .side-nav-dot:hover,
+        .side-nav-dot.active {
+            background: var(--white);
+            transform: scale(1.5);
+        }
+
+        .side-nav-dot::after {
+            content: attr(data-label);
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.9em;
+        }
+
+        .side-nav-dot:hover::after { opacity: 1; }
+
+        /* ===== МОДАЛЬНОЕ ОКНО (улучшенное) ===== */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            max-width: 750px;
+            width: 90%;
+            padding: 60px;
+            border: 3px solid var(--white);
+            background: var(--black);
+            position: relative;
+            animation: modalSlideIn 0.4s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-40px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 2em;
+            cursor: pointer;
+            transition: transform 0.3s, color 0.2s;
+            line-height: 1;
+        }
+
+        .modal-close:hover { transform: rotate(90deg); }
+
+        .modal-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75em;
+            letter-spacing: 3px;
+            opacity: 0.5;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2em;
+            font-weight: 900;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+            padding-bottom: 20px;
+        }
+
+        #modalText {
+            font-size: 1.15em;
+            line-height: 2;
+            opacity: 0.9;
+        }
+
+        /* ===== ФОРМУЛА ЦИОЛКОВСКОГО ===== */
+        .formula-box {
+            background: var(--gray-dark);
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 25px 35px;
+            margin: 25px 0;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4em;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .formula-vars {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .formula-var {
+            font-size: 1em;
+            opacity: 0.8;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* ===== СЧЁТЧИК ПОСЕЩЕНИЙ ===== */
+        .stats-modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stats-modal-item {
+            background: var(--gray-dark);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stats-modal-num {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5em;
+            font-weight: 900;
+            margin-bottom: 5px;
+        }
+
+        .stats-modal-label {
+            font-size: 0.85em;
+            opacity: 0.6;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .footer {
+            padding: 80px 50px;
+            background: var(--gray-dark);
+            border-top: 2px solid var(--white);
+            text-align: center;
+        }
+
+        .footer-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3em;
+            font-weight: 900;
+            margin-bottom: 30px;
+        }
+
+        .footer-text {
+            font-size: 1.2em;
+            opacity: 0.7;
+            margin-bottom: 40px;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .social-link {
+            width: 70px;
+            height: 70px;
+            border: 2px solid var(--white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            color: var(--white);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .social-link::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--white);
+            transform: scaleY(0);
+            transform-origin: bottom;
+            transition: transform 0.3s ease;
+        }
+
+        .social-link:hover::before {
+            transform: scaleY(1);
+        }
+
+        .social-link svg,
+        .social-label {
+            position: relative;
+            z-index: 1;
+            transition: color 0.3s ease;
+        }
+
+        .social-link:hover svg,
+        .social-link:hover .social-label {
+            color: var(--black);
+        }
+
+        .social-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.48em;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--white);
+        }
+
+        .social-link:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 30px rgba(255,255,255,0.2);
+        }
+
+        /* ===== ТЕМА ===== */
+        body.light-theme {
+            --white: #000000;
+            --black: #f5f5f5;
+            --gray-dark: #e0e0e0;
+            --gray-mid: #cccccc;
+            --gray-light: #999999;
+        }
+
+        @media (max-width: 1024px) {
+            .hero-title { font-size: 5em; }
+            .section-title { font-size: 3em; }
+            .senku-section { flex-direction: column; }
+            .side-nav { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 3em; }
+            .nav { padding: 20px; }
+            .nav-links { display: none; }
+            .rocket-container { width: 150px; height: 300px; }
+            .timeline::before { left: 20px; }
+            .timeline-item {
+                flex-direction: column !important;
+                align-items: flex-start;
+                padding-left: 50px;
+            }
+            .timeline-dot { left: 20px; }
+            .formula-vars { grid-template-columns: 1fr; }
+            .stats-modal-grid { grid-template-columns: 1fr; }
+        }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--black); }
+        ::-webkit-scrollbar-thumb { background: var(--white); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--gray-light); }
+    </style>
+</head>
+<body>
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-follower" id="cursorFollower"></div>
+    <div class="scroll-progress" id="scrollProgress"></div>
+    <div class="grid-bg"></div>
+    <div class="particles" id="particles"></div>
+
+    <nav class="nav">
+        <div class="logo" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" style="cursor: pointer;">ROCKET.SCI</div>
+        <ul class="nav-links">
+            <li><a href="#hero">ГЛАВНАЯ</a></li>
+            <li><a href="#about">О РАКЕТАХ</a></li>
+            <li><a href="#xeno">КСЕНО</a></li>
+            <li><a href="#timeline">ИСТОРИЯ</a></li>
+            <li><a href="#tech">ТЕХНОЛОГИИ</a></li>
+        </ul>
+    </nav>
+
+    <div class="side-nav">
+        <div class="side-nav-dot active" data-label="Главная" data-target="#hero"></div>
+        <div class="side-nav-dot" data-label="О ракетах" data-target="#about"></div>
+        <div class="side-nav-dot" data-label="Ксено" data-target="#xeno"></div>
+        <div class="side-nav-dot" data-label="История" data-target="#timeline"></div>
+        <div class="side-nav-dot" data-label="Технологии" data-target="#tech"></div>
+        <div class="side-nav-dot" data-label="FAQ" data-target="#faq"></div>
+    </div>
+
+    <div class="rocket-container" id="rocket">
+        <div class="rocket">
+            <svg width="100%" height="100%" viewBox="0 0 200 600" style="filter: drop-shadow(0 0 30px rgba(255,255,255,0.5)); opacity: 0.3;">
+                <defs>
+                    <linearGradient id="rocketGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:white;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#999;stop-opacity:1" />
+                    </linearGradient>
+                    <linearGradient id="flameGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#fff;stop-opacity:0.9" />
+                        <stop offset="50%" style="stop-color:#fff;stop-opacity:0.6" />
+                        <stop offset="100%" style="stop-color:#fff;stop-opacity:0" />
+                    </linearGradient>
+                </defs>
+                <polygon points="100,20 120,80 80,80" fill="white"/>
+                <rect x="70" y="80" width="60" height="300" fill="url(#rocketGrad)" rx="30"/>
+                <circle cx="100" cy="150" r="20" fill="#333" stroke="white" stroke-width="3"/>
+                <circle cx="100" cy="250" r="15" fill="#333" stroke="white" stroke-width="2"/>
+                <polygon points="40,380 70,380 70,480" fill="#666"/>
+                <polygon points="160,380 130,380 130,480" fill="#666"/>
+                <ellipse cx="100" cy="420" rx="35" ry="60" fill="url(#flameGrad)">
+                    <animate attributeName="ry" values="60;80;60" dur="0.5s" repeatCount="indefinite"/>
+                </ellipse>
+                <ellipse cx="100" cy="450" rx="25" ry="80" fill="url(#flameGrad)" opacity="0.6">
+                    <animate attributeName="ry" values="80;100;80" dur="0.6s" repeatCount="indefinite"/>
+                </ellipse>
+            </svg>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Герой -->
+        <section class="hero" id="hero">
+            <h1 class="hero-title">РАКЕТОСТРОЕНИЕ</h1>
+        </section>
+
+        <!-- О ракетах — карточки с кликом -->
+        <section class="section" id="about">
+            <h2 class="section-title">ОСНОВЫ РАКЕТОСТРОЕНИЯ</h2>
+            <div class="cards-container">
+
+                <div class="card" onclick="openModal(
+                    'ПРИНЦИП ДЕЙСТВИЯ',
+                    'Ракеты работают по третьему закону Ньютона: каждое действие вызывает равное и противоположно направленное противодействие.\n\nСгорание топлива в камере сгорания создаёт горячие газы, которые с огромной скоростью вырываются через сопло назад. В ответ на это ракета получает реактивную тягу вперёд — вверх.\n\nЧем больше масса выброшенного газа и чем выше его скорость истечения, тем сильнее тяга. Именно поэтому двигатели оптимизируются для максимальной скорости истечения газов.',
+                    'Закон Ньютона'
+                )">
+                    <div class="card-number">01</div>
+                    <h3 class="card-title">ПРИНЦИП ДЕЙСТВИЯ</h3>
+                    <p class="card-text">Ракеты работают по третьему закону Ньютона: каждое действие вызывает равное противодействие. Сгорание топлива выбрасывает газы назад, создавая тягу вперёд.</p>
+                    <div class="card-click-hint">НАЖМИ ДЛЯ ДЕТАЛЕЙ →</div>
+                </div>
+
+                <div class="card" onclick="openModal(
+                    'МНОГОСТУПЕНЧАТОСТЬ',
+                    'Многоступенчатость — ключевое решение, позволившее достичь космоса. Идея проста: после выработки топлива пустой бак и двигатель становятся балластом. Их сброс резко снижает массу.\n\nПример: ракета Saturn V имела три ступени. Первая ступень работала первые 2,5 минуты, поднимая ракету до 67 км. Вторая ступень разгоняла до орбитальной скорости. Третья ступень отправляла астронавтов к Луне.\n\nБез многоступенчатости для достижения орбиты потребовалась бы ракета колоссальных размеров — практически нереализуемая инженерная задача.',
+                    'Принцип ступеней'
+                )">
+                    <div class="card-number">02</div>
+                    <h3 class="card-title">МНОГОСТУПЕНЧАТОСТЬ</h3>
+                    <p class="card-text">Современные ракеты используют несколько ступеней, которые отделяются по мере выработки топлива, снижая массу и увеличивая эффективность.</p>
+                    <div class="card-click-hint">НАЖМИ ДЛЯ ДЕТАЛЕЙ →</div>
+                </div>
+
+                <div class="card" onclick="openModal(
+                    'ВИДЫ ТОПЛИВА',
+                    'Жидкое топливо — самое эффективное. Пары жидкого водорода и жидкого кислорода дают удельный импульс ~450 с. Керосин + кислород — ~350 с (Falcon 9, Союз). Преимущество: можно регулировать тягу.\n\nТвёрдое топливо проще и надёжнее — смесь перхлората аммония (окислитель) и алюминия (горючее). Используется в ускорителях шаттла. Недостаток: нельзя остановить после запуска.\n\nГибридное топливо — жидкий окислитель + твёрдое горючее. Компромисс между безопасностью и управляемостью.',
+                    'Топливные системы'
+                )">
+                    <div class="card-number">03</div>
+                    <h3 class="card-title">ТОПЛИВО</h3>
+                    <p class="card-text">Жидкое топливо (керосин, водород) и твёрдое топливо используются в различных типах ракет. Каждый тип имеет свои преимущества и недостатки.</p>
+                    <div class="card-click-hint">НАЖМИ ДЛЯ ДЕТАЛЕЙ →</div>
+                </div>
+
+                <div class="card" onclick="openModal(
+                    'АЭРОДИНАМИКА',
+                    'При прохождении через атмосферу ракета встречает сопротивление воздуха — аэродинамическое лобовое сопротивление. Оно пропорционально квадрату скорости и плотности воздуха.\n\nОстроконечный нос ракеты снижает сопротивление, создавая обтекаемый конус давления. Цилиндрическое тело и плавные переходы уменьшают завихрения.\n\nСтабилизаторы в нижней части обеспечивают аэродинамическую устойчивость — центр давления должен находиться ниже центра масс.\n\nКритическая область — число Маха ≈ 1 (скорость звука, ~340 м/с на уровне моря). Здесь возникает волновое сопротивление, требующее пиковой тяги.',
+                    'Аэродинамика полёта'
+                )">
+                    <div class="card-number">04</div>
+                    <h3 class="card-title">АЭРОДИНАМИКА</h3>
+                    <p class="card-text">Форма ракеты минимизирует сопротивление воздуха. Остроконечный нос и стабилизаторы обеспечивают устойчивый полёт через атмосферу.</p>
+                    <div class="card-click-hint">НАЖМИ ДЛЯ ДЕТАЛЕЙ →</div>
+                </div>
+
+                <div class="card" onclick="openModal(
+                    'СИСТЕМА УПРАВЛЕНИЯ',
+                    'Современная система управления ракетой включает три ключевых компонента:\n\n1. ИНЕРЦИАЛЬНАЯ НАВИГАЦИЯ — гироскопы и акселерометры постоянно отслеживают ориентацию и скорость ракеты, вычисляя отклонение от заданной траектории.\n\n2. ИСПОЛНИТЕЛЬНЫЕ МЕХАНИЗМЫ — поворотные двигатели (TVC — Thrust Vector Control) отклоняют вектор тяги, корректируя курс. Маршевые двигатели могут поворачиваться на несколько градусов.\n\n3. БОРТОВОЙ КОМПЬЮТЕР — обрабатывает данные навигации, сравнивает с программой полёта и выдаёт команды исполнительным механизмам с частотой сотни раз в секунду.',
+                    'Авионика и навигация'
+                )">
+                    <div class="card-number">05</div>
+                    <h3 class="card-title">СИСТЕМА УПРАВЛЕНИЯ</h3>
+                    <p class="card-text">Гироскопы и акселерометры отслеживают ориентацию ракеты. Двигатели управления и рулевые поверхности корректируют траекторию.</p>
+                    <div class="card-click-hint">НАЖМИ ДЛЯ ДЕТАЛЕЙ →</div>
+                </div>
+
+                <div class="card" onclick="openModal(
+                    'КОСМИЧЕСКИЕ СКОРОСТИ',
+                    '1-я КОСМИЧЕСКАЯ СКОРОСТЬ — 7,9 км/с (28 440 км/ч). Минимальная скорость для выхода на круговую орбиту вокруг Земли. При этой скорости центробежная сила уравновешивает гравитацию.\n\n2-я КОСМИЧЕСКАЯ СКОРОСТЬ — 11,2 км/с (40 320 км/ч). Необходима для полного преодоления земного притяжения и выхода в межпланетное пространство.\n\n3-я КОСМИЧЕСКАЯ СКОРОСТЬ — 16,7 км/с. Позволяет покинуть Солнечную систему (достигли зонды Voyager 1 и 2).\n\nДля сравнения: скорость звука = 0,34 км/с, скорость пули = 0,9 км/с.',
+                    'Небесная механика'
+                )">
+                    <div class="card-number">06</div>
+                    <h3 class="card-title">КОСМИЧЕСКАЯ СКОРОСТЬ</h3>
+                    <p class="card-text">Для выхода на орбиту Земли требуется первая космическая скорость 7.9 км/с. Для покидания земного притяжения — вторая космическая 11.2 км/с.</p>
+                    <div class="card-click-hint">НАЖМИ ДЛЯ ДЕТАЛЕЙ →</div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Секция Ксено -->
+        <section class="senku-section" id="xeno">
+            <div class="senku-image">
+                <div class="senku-frame">
+                    <img src="https://i.pinimg.com/736x/6b/df/70/6bdf70297bebfd0a4b4a56f0301dd1ce.jpg" alt="Dr Xeno Houston Wingfield">
+                </div>
+            </div>
+            <div class="senku-content">
+                <h2 class="senku-title">Д-Р КСЕНО ХЬЮСТОН УИНГФИЛД</h2>
+                <p class="senku-subtitle">Гениальный учёный NASA из Dr. Stone</p>
+                <p class="senku-text">
+                    Доктор Ксено Хьюстон Уингфилд — бывший учёный NASA и наставник Сэнку Исигами. 
+                    Обладает блестящим научным умом, который может соперничать с самим Сэнку.
+                </p>
+                <p class="senku-text">
+                    До окаменения Ксено работал в NASA, где исследовал таинственное явление окаменения 
+                    птиц. Именно он ответил на письмо юного Сэнку и стал его наставником в области 
+                    ракетостроения и физики, обучая его передовым научным знаниям онлайн.
+                </p>
+                <p class="senku-text">
+                    После пробуждения в каменном мире Ксено построил высокотехнологичную цивилизацию 
+                    в Америке, сравнимую с уровнем 1950-х годов. В отличие от Сэнку, его подход к науке 
+                    более элитарен — он верит, что наука должна быть инструментом власти.
+                </p>
+                <p class="senku-text">
+                    Его любимое слово: <strong>"Elegant"</strong> (Элегантно) — так он описывает всё, что его восхищает. 
+                    В конечном итоге он становится союзником Сэнку в строительстве ракеты для полёта на Луну.
+                </p>
+                <div class="buttons-grid">
+                    <button class="btn" onclick="openModalKey('nastavnik')"><span>НАСТАВНИК</span></button>
+                    <button class="btn" onclick="openModalKey('novaya_amerika')"><span>НОВАЯ АМЕРИКА</span></button>
+                    <button class="btn" onclick="openModalKey('lunnaya_missiya')"><span>ЛУННАЯ МИССИЯ</span></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Галерея -->
+        <section class="section">
+            <h2 class="section-title">КСЕНО: ТЁМНАЯ СТОРОНА НАУКИ</h2>
+            <div class="gallery">
+                <div class="gallery-item" onclick="openModal('ЭЛЕГАНТНЫЙ ГЕНИЙ', 'Слово «Elegant» — любимое выражение Ксено. Он использует его каждый раз, когда видит что-то, достойное восхищения: красивое научное решение, умный манёвр или совершенную формулу.\n\nКсено считает, что настоящая наука должна быть не только функциональной, но и элегантной — как математика, которая описывает мир с минимумом допущений и максимумом точности.\n\nЭто отличает его от Сэнку: Сэнку прагматичен и готов использовать любые доступные методы, Ксено же ищет изящество даже в хаосе каменного мира.', 'Философия Ксено')">
+                    <img src="https://i.pinimg.com/736x/52/e0/e1/52e0e10c9d3e4673a1d13aef41ebe5ee.jpg" alt="Xeno Elegant">
+                    <div class="gallery-overlay"><h3>Элегантный гений</h3></div>
+                </div>
+                <div class="gallery-item" onclick="openModal('УЧЁНЫЙ NASA', 'До глобального окаменения Ксено работал в NASA ведущим учёным. Его специализация — теоретическая физика и ракетостроение.\n\nИменно в NASA Ксено заметил аномальное явление — птицы начали превращаться в камень. Он пытался исследовать эту загадку, когда сам был окаменён лучом медузы.\n\nКсено был одним из лучших умов NASA. Его работы в области ракетных двигателей и траекторных расчётов использовались в реальных миссиях.\n\nПосле пробуждения он применил эти знания, чтобы в одиночку (почти) воссоздать технологическую цивилизацию в каменном мире.', 'NASA · Dr. Stone')">
+                    <img src="https://static.wikia.nocookie.net/dr-stone/images/2/2a/NasaXeno.png/revision/latest?cb=20210327095737" alt="Xeno NASA">
+                    <div class="gallery-overlay"><h3>Учёный NASA</h3></div>
+                </div>
+                <div class="gallery-item" onclick="openModal('СОПЕРНИЧЕСТВО УМОВ', 'Противостояние Ксено и Сэнку — одна из центральных линий Dr. Stone. Два гения, два взгляда на науку и общество.\n\nСэнку: «Наука принадлежит всем. Знание = сила каждого человека».\nКсено: «Наука должна быть в руках тех, кто способен ею управлять».\n\nПри первой встрече они моментально распознали равные интеллекты друг в друге. Их «дуэль» — не физическая, а научная: кто быстрее решит задачу, найдёт ресурс, создаст технологию.\n\nИронично, что именно Ксено — наставник Сэнку. Учитель vs ученик — и ученик оказался достоин.', 'Дуэль интеллектов')">
+                    <img src="https://avatars.mds.yandex.net/i?id=2f8af0fbd6b59aa4bf105db90df56b52_l-4080348-images-thumbs&n=13" alt="Xeno vs Senku">
+                    <div class="gallery-overlay"><h3>Соперничество умов</h3></div>
+                </div>
+                <div class="gallery-item" onclick="openModal('НАУКА КАК ВЛАСТЬ', 'Главное идеологическое противоречие Ксено: он верит, что наука — это инструмент власти, а не всеобщее достояние.\n\nПосле окаменения Ксено построил «Новую Америку» — технократическое государство, где знание концентрируется в руках элиты. У него было оружие, армия, радиосвязь — и строгая иерархия.\n\nОн искал «суперумника» среди выживших — человека, достаточно умного, чтобы быть полезным. Остальные — просто ресурс.\n\nНо финал его арки показывает: даже Ксено смог изменить взгляды, когда увидел силу командной науки Сэнку. Элегантность может быть и в сотрудничестве.', 'Идеология Ксено')">
+                    <img src="https://i.pinimg.com/474x/6c/a2/25/6ca2252b5a2737f1e0d48d353c28b174.jpg?nii=t" alt="Xeno Science">
+                    <div class="gallery-overlay"><h3>Наука власти</h3></div>
+                </div>
+                <div class="gallery-item" onclick="openModal('РАКЕТА DR. STONE', 'Создание ракеты в Dr. Stone — кульминация всей истории. Сэнку и Ксено объединяют знания, чтобы построить ракету с нуля в каменном мире.\n\nТехнологическая цепочка, которую пришлось воссоздать:\n• Металлургия → сплавы для конструкций\n• Химия → синтез топлива и окислителя\n• Электроника → системы управления и навигации\n• Резина и пластики → уплотнители и изоляция\n• Оптика → прицеливание и коммуникации\n\nЭто заняло годы работы сотен людей. Ксено отвечал за топливные системы и траекторные расчёты — его область NASA-экспертизы.', 'Каменный мир')">
+                    <img src="https://i.pinimg.com/736x/d0/b2/8d/d0b28d2ca2d40931c0cc42913e9383ec.jpg" alt="Dr Stone Rocket">
+                    <div class="gallery-overlay"><h3>Ракета Dr Stone</h3></div>
+                </div>
+                <div class="gallery-item" onclick="openModal('ПОЛЁТ НА ЛУНУ', 'Лунная миссия в Dr. Stone — не просто научный подвиг, а разгадка тайны всей истории.\n\nПомните, с чего начался каменный мир? Загадочный луч медузы превратил всё человечество в камень 3700 лет назад. Источник этого луча — Луна.\n\nЦель миссии: найти устройство или существо на Луне, которое запустило процесс окаменения. Понять его механизм — значит получить возможность управлять им.\n\nДля Сэнку это финальный шаг плана по возрождению человечества. Для Ксено — задача, достойная слова «Elegant».\n\nСтроительство ракеты для лунной миссии — крупнейший совместный проект в истории каменного мира.', 'Финал Dr. Stone')">
+                    <img src="https://avatars.mds.yandex.net/i?id=3a54dc9d66dab9ca511118d24c588bd8_l-4357494-images-thumbs&n=13" alt="Moon Mission">
+                    <div class="gallery-overlay"><h3>Полёт на Луну</h3></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Статистика -->
+        <section class="section">
+            <h2 class="section-title">РАКЕТЫ В ЦИФРАХ</h2>
+            <div class="stats">
+                <div class="stat-card" style="cursor:pointer" onclick="openModal('2-Я КОСМИЧЕСКАЯ СКОРОСТЬ', '11,2 км/с — это вторая космическая скорость, необходимая для того, чтобы полностью покинуть притяжение Земли и выйти в межпланетное пространство.\n\nДля сравнения:\n• Скорость звука — 0,34 км/с\n• Скорость пули — ~0,9 км/с\n• 1-я космическая (орбита) — 7,9 км/с\n• 2-я космическая (выход) — 11,2 км/с\n• 3-я космическая (выход из Солнечной системы) — 16,7 км/с\n\nЧтобы разогнаться до 11,2 км/с, Saturn V сжигал ~2000 тонн топлива только в первые 2,5 минуты полёта.', 'Небесная механика')">
+                    <div class="stat-number" data-target="11">0</div>
+                    <div class="stat-label">км/с • 2-я космическая</div>
+                </div>
+                <div class="stat-card" style="cursor:pointer" onclick="openModal('РАССТОЯНИЕ ДО ЛУНЫ', '384 400 км — среднее расстояние от Земли до Луны. Но оно постоянно меняется!\n\nПеригей (минимум) — 356 500 км\nАпогей (максимум) — 406 700 км\n\nЕсли ехать на машине со скоростью 100 км/ч — дорога заняла бы 160 дней.\nНа самолёте (800 км/ч) — 20 дней.\nНа ракете Аполлон — всего 76 часов.\n\nСвет преодолевает это расстояние за 1,3 секунды. Именно поэтому радиокоманды с Земли достигают лунного ровера с задержкой около 1 секунды.', 'Лунная астрономия')">
+                    <div class="stat-number" data-target="384">0</div>
+                    <div class="stat-label">тыс. км до Луны</div>
+                </div>
+                <div class="stat-card" style="cursor:pointer" onclick="openModal('SATURN V — САМАЯ МОЩНАЯ РАКЕТА', '3038 тонн — стартовая масса ракеты Saturn V, самой мощной ракеты в истории человечества (до появления SLS и Starship).\n\nХарактеристики Saturn V:\n• Высота: 110 метров (как 36-этажный дом)\n• Тяга при старте: 35 100 кН\n• Топливо 1-й ступени: керосин + жидкий кислород\n• Полезная нагрузка на орбиту: 140 тонн\n• Полезная нагрузка к Луне: 48 тонн\n• Всего запусков: 13, все успешные\n\nDr. Stone SpaceX Starship превосходит Saturn V по тяге — около 74 000 кН.', 'Рекорды ракетостроения')">
+                    <div class="stat-number" data-target="3000">0</div>
+                    <div class="stat-label">тонн Saturn V</div>
+                </div>
+                <div class="stat-card" style="cursor:pointer" onclick="openModal('8 МИНУТ ДО ОРБИТЫ', 'Всего 8 минут нужно современным ракетам (Falcon 9, Союз), чтобы доставить полезную нагрузку на низкую околоземную орбиту.\n\nЧто происходит за эти 8 минут:\n• 0–2,5 мин: работа 1-й ступени, подъём до 67 км\n• 2,5–8 мин: работа 2-й ступени, разгон до 7,9 км/с\n• На 8-й минуте: отделение второй ступени, выход на орбиту\n\nДля сравнения, до Международной космической станции (400 км) грузовой корабль добирается уже за 6 часов — из-за манёвров сближения по орбите.', 'Временные характеристики')">
+                    <div class="stat-number" data-target="8">0</div>
+                    <div class="stat-label">минут до орбиты</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Таймлайн -->
+        <section class="section" id="timeline">
+            <h2 class="section-title">ИСТОРИЯ РАКЕТОСТРОЕНИЯ</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content" style="cursor:pointer" onclick="openModal('ПЕРВЫЕ ПОРОХОВЫЕ РАКЕТЫ (1232)', 'В битве при Кайфэне 1232 года китайские защитники города применили против монгольских войск «огненные стрелы» — первые в истории боевые ракеты на пороховой тяге.\n\nРакеты представляли собой бамбуковые трубки, набитые порохом, прикреплённые к стрелам. При сгорании пороха они летели с шипением и пламенем, сея панику.\n\nВ XIV веке китайский чиновник Ван Ху, по легенде, попытался взлететь на стуле, к которому прикрепил 47 ракет — ракеты взорвались, и он погиб. Это одна из первых «испытаний» ракетного полёта человека.\n\nТехнология распространилась через арабских купцов в Европу к XIII–XIV векам.', '1232 · Китай')">
+                        <div class="timeline-year">1232</div>
+                        <h3>Первые пороховые ракеты</h3>
+                        <p>Китайцы впервые использовали ракеты с порохом в битве при Кайфэне против монголов.</p>
+                    </div>
+                    <div style="flex: 1;"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div style="flex: 1;"></div>
+                    <div class="timeline-content" style="cursor:pointer" onclick="openModal('ЦИОЛКОВСКИЙ — ОТЕЦ КОСМОНАВТИКИ (1903)', 'В 1903 году Константин Эдуардович Циолковский опубликовал статью «Исследование мировых пространств реактивными приборами» — фундаментальный труд теоретической космонавтики.\n\nВ ней он вывел уравнение ракеты (формулу Циолковского), описал концепцию многоступенчатых ракет, предложил использовать жидкое топливо вместо пороха.\n\nЦиолковский был глухим учителем из Калуги и не имел высшего образования. Всю теорию он разработал в одиночку, без научного сообщества.\n\nЕго знаменитая цитата: «Земля — колыбель разума, но нельзя вечно жить в колыбели».', '1903 · Россия')">
+                        <div class="timeline-year">1903</div>
+                        <h3>Циолковский и формула ракеты</h3>
+                        <p>Константин Циолковский публикует работу о космических полётах и выводит формулу ракеты.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content" style="cursor:pointer" onclick="openModal('ПЕРВАЯ ЖИДКОТОПЛИВНАЯ РАКЕТА (1926)', '16 марта 1926 года Роберт Годдард в Обурне (Массачусетс) запустил первую в мире ракету на жидком топливе.\n\nРакета называлась «Нелл» и летела всего 2,5 секунды на высоту 12 метров, пролетев 56 метров горизонтально. Скромный результат — но революционный.\n\nГоддард использовал смесь жидкого кислорода и бензина. Это оказалось намного эффективнее пороха.\n\nНедаром NASA назвало в его честь Центр космических полётов им. Годдарда. Именно его работы вдохновили Вернера фон Брауна, создателя Saturn V.\n\nИнтересно: газеты того времени высмеивали Годдарда, называя его фантазёром, который «не понимает физики».', '1926 · США')">
+                        <div class="timeline-year">1926</div>
+                        <h3>Первая жидкотопливная ракета</h3>
+                        <p>Роберт Годдард запускает первую в мире ракету на жидком топливе в США.</p>
+                    </div>
+                    <div style="flex: 1;"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div style="flex: 1;"></div>
+                    <div class="timeline-content" style="cursor:pointer" onclick="openModal('СПУТНИК-1 — НАЧАЛО КОСМИЧЕСКОЙ ЭРЫ (1957)', '4 октября 1957 года СССР запустил первый в истории искусственный спутник Земли — Спутник-1.\n\nЭто был металлический шар диаметром 58 см и массой 83 кг с четырьмя антеннами. Он излучал простой радиосигнал — «бип-бип-бип».\n\nСпутник облетал Землю каждые 96 минут на высоте 215–939 км. Проработал 92 дня и сгорел в атмосфере.\n\nЗапуск шокировал мировое сообщество и спровоцировал «Спутниковый кризис» в США, дав старт Космической гонке и созданию NASA в 1958 году.\n\nРакета-носитель — Р-7, модифицированная межконтинентальная баллистическая ракета.', '1957 · СССР')">
+                        <div class="timeline-year">1957</div>
+                        <h3>Спутник-1</h3>
+                        <p>СССР запускает первый искусственный спутник Земли, открывая космическую эру.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content" style="cursor:pointer" onclick="openModal('ГАГАРИН В КОСМОСЕ (1961)', '12 апреля 1961 года Юрий Алексеевич Гагарин стал первым человеком в космосе. Полёт на корабле «Восток-1» продолжался 108 минут.\n\nГагарин облетел Землю один раз на высоте 327 км. При посадке он катапультировался на высоте 7 км и приземлился на парашюте — так была устроена система возвращения.\n\nПеред стартом Гагарин произнёс своё знаменитое «Поехали!».\n\nРакета «Восток» была разработана Сергеем Королёвым — засекреченным «главным конструктором» советской космической программы.\n\nДень 12 апреля теперь отмечается как Всемирный день авиации и космонавтики (День космонавтики в России).', '1961 · СССР')">
+                        <div class="timeline-year">1961</div>
+                        <h3>Гагарин в космосе</h3>
+                        <p>Юрий Гагарин становится первым человеком в космосе на корабле "Восток-1".</p>
+                    </div>
+                    <div style="flex: 1;"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div style="flex: 1;"></div>
+                    <div class="timeline-content" style="cursor:pointer" onclick="openModal('ВЫСАДКА НА ЛУНУ (1969)', '20 июля 1969 года астронавты Нил Армстронг и Базз Олдрин впервые ступили на поверхность Луны в рамках миссии «Аполлон-11».\n\nАрмстронг произнёс: «Это один маленький шаг для человека, но гигантский скачок для всего человечества».\n\nМикаэл Коллинз оставался на орбите Луны в командном модуле.\n\nНа Луне астронавты провели 21 час 36 минут, собрав 21,5 кг лунного грунта.\n\nРакета Saturn V высотой 110 метров и массой 3000 тонн — один из главных символов технического триумфа человечества.\n\nВсего было 6 успешных высадок на Луну (Аполлон 11, 12, 14, 15, 16, 17).', '1969 · США')">
+                        <div class="timeline-year">1969</div>
+                        <h3>Высадка на Луну</h3>
+                        <p>Аполлон-11 доставляет Нила Армстронга и Базза Олдрина на поверхность Луны.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content" style="cursor:pointer" onclick="openModal('ЭРА МНОГОРАЗОВЫХ РАКЕТ (2020)', 'SpaceX совершила революцию в ракетостроении, создав первую ракету с возвращаемой первой ступенью — Falcon 9.\n\nПервая успешная посадка ступени — декабрь 2015. С тех пор одна и та же ступень летала более 20 раз!\n\nЭто снизило стоимость вывода килограмма на орбиту примерно в 10 раз — с ~$54 000 до ~$2 700 за кг.\n\nВ 2020 году Crew Dragon впервые доставил астронавтов NASA на МКС на коммерческом корабле.\n\nStarship — следующий этап: полностью многоразовая система, способная нести 100+ тонн на орбиту. Ключевой претендент для будущей высадки на Луну и Марс.', '2020 · США')">
+                        <div class="timeline-year">2020</div>
+                        <h3>Эра многоразовых ракет</h3>
+                        <p>SpaceX Falcon 9 регулярно возвращает первые ступени, революционизируя индустрию.</p>
+                    </div>
+                    <div style="flex: 1;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Технологии -->
+        <section class="section" id="tech">
+            <h2 class="section-title">КЛЮЧЕВЫЕ ТЕХНОЛОГИИ</h2>
+            <div class="gallery">
+                <div class="gallery-item" onclick="openModal('СИСТЕМЫ НАВИГАЦИИ', 'Современные ракеты используют инерциальные навигационные системы (ИНС) — они не зависят от внешних сигналов и работают даже в космосе.\n\nОснова ИНС — трёхосный гироскоп и три акселерометра. Они измеряют вращение и ускорение по всем осям, интегрируя данные для вычисления положения и скорости.\n\nДополнительно: GPS/ГЛОНАСС (для атмосферного участка), звёздные датчики (ориентация по звёздам в космосе), системы радиолокации при сближении.\n\nTVC (Thrust Vector Control) — отклонение вектора тяги двигателя для управления курсом. На Falcon 9 движки могут отклоняться на ±6 градусов.\n\nБортовые компьютеры обрабатывают тысячи параметров в секунду, корректируя траекторию.', 'Авионика')">
+                    <img src="https://avatars.mds.yandex.net/i?id=25ded73ef68bff20de6babb8dca2d7a7_l-6887327-images-thumbs&n=13" alt="Navigation">
+                    <div class="gallery-overlay"><h3>Системы навигации</h3></div>
+                </div>
+                <div class="gallery-item" onclick="openModal('РЕАКТИВНЫЕ ДВИГАТЕЛИ', 'Ракетный двигатель — сердце ракеты. Принцип: сжигание топлива создаёт горячие газы, которые с огромной скоростью вырываются через сопло.\n\nТипы ЖРД (жидкостных реактивных двигателей):\n• Двигатель Мерлин (Falcon 9): 934 кН тяги, керосин+О₂\n• Raptor (Starship): 2300 кН, метан+О₂, многоразовый\n• J-2 (Saturn V, 2-я ступень): жидкий водород+О₂\n\nУдельный импульс (Isp) — ключевой параметр эффективности. Водород+О₂ даёт Isp~450с — лучший результат для химических ракет.\n\nТемпература в камере сгорания — до 3500°C. Для охлаждения стенок используется регенеративное охлаждение: топливо прокачивается по каналам в стенках до поступления в камеру.', 'Двигательные системы')">
+                    <img src="https://avatars.mds.yandex.net/i?id=d6de862e0b94a1a33b4add5d711ca95e05b78e46-4576286-images-thumbs&n=13" alt="Engine">
+                    <div class="gallery-overlay"><h3>Реактивные двигатели</h3></div>
+                </div>
+                <div class="gallery-item" onclick="openModal('КОМПОЗИТНЫЕ МАТЕРИАЛЫ', 'Ракета должна быть одновременно прочной и лёгкой — противоречие, которое решают современные материалы.\n\nУглеродное волокно (CFRP) — основной материал баков и обшивки Starship второго поколения. Прочнее стали в 5 раз, но легче в 4 раза.\n\nАлюминиевые сплавы (7075-T6, 2219) — традиционный материал ракетных конструкций. Лёгкий, прочный, хорошо обрабатывается.\n\nТитановые сплавы — для горячих зон около двигателей. Выдерживают до 600°C.\n\nТеплозащитные плитки (Shuttle, Starship) — керамика на основе SiO₂, выдерживающая 1600°C при входе в атмосферу.\n\nИнвар — сплав с почти нулевым тепловым расширением, для точных конструкций.', 'Материаловедение')">
+                    <img src="https://avatars.mds.yandex.net/i?id=7c140bb85b42e92aed9b8ce937731129d2d1d02c-4474939-images-thumbs&n=13" alt="Materials">
+                    <div class="gallery-overlay"><h3>Композитные материалы</h3></div>
+                </div>
+                <div class="gallery-item" onclick="openModal('ТОПЛИВНЫЕ СИСТЕМЫ', 'Топливная система ракеты — сложнейший инженерный организм. Нужно хранить, подавать и сжигать сотни тонн топлива за минуты.\n\nКриогенное хранение: жидкий кислород хранится при -183°C, жидкий водород при -253°C. Требуются мощнейшая теплоизоляция и системы вентиляции.\n\nТурбонасосные агрегаты (ТНА): насосы подают топливо в двигатель под давлением 200+ бар. ТНА двигателя F-1 (Saturn V) развивал мощность 55 000 л.с.\n\nСистема наддува: баки под давлением — это не просто ёмкости, это несущие элементы конструкции. Без давления бак сминается как жестяная банка.\n\nПроблема кавитации: при быстром заборе жидкости насосом образуются пузырьки пара, разрушающие лопасти. Борьба с кавитацией — отдельная наука.', 'Пропульсия')">
+                    <img src="https://avatars.mds.yandex.net/i?id=8cd71067cc55e1cb12797c5a830c3ae5_l-5487382-images-thumbs&n=13" alt="Fuel">
+                    <div class="gallery-overlay"><h3>Топливные системы</h3></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="section" id="faq">
+            <h2 class="section-title">ЧАСТО ЗАДАВАЕМЫЕ ВОПРОСЫ</h2>
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span>Как ракета преодолевает гравитацию?</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">Ракета преодолевает гравитацию с помощью тяги двигателя, которая должна превышать силу притяжения Земли. При сгорании топлива образуются газы, вырывающиеся из сопла с огромной скоростью, создавая реактивную тягу по закону сохранения импульса.</div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span>Почему ракеты многоступенчатые?</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">Многоступенчатая конструкция позволяет избавляться от пустых топливных баков и двигателей по мере их использования. Это резко снижает массу ракеты и увеличивает эффективность. Без этого было бы невозможно достичь космических скоростей.</div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span>Какое топливо используют ракеты?</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">Современные ракеты используют жидкое топливо (керосин + жидкий кислород, водород + жидкий кислород) или твёрдое топливо (смесь окислителя и горючего). Жидкое топливо более эффективно и управляемо, твёрдое — проще и надёжнее.</div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span>Сколько времени занимает полёт на Луну?</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">Полёт на Луну занимает около 3 дней. Расстояние до Луны составляет в среднем 384 400 км. Миссия Аполлон-11 заняла 76 часов от старта до высадки на лунную поверхность.</div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span>Можно ли построить ракету в каменном веке?</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">Теоретически да, если обладать современными знаниями! Сэнку Исигами в Dr. Stone доказал это, воссоздав всю технологическую цепочку с нуля: от добычи металлов до производства сложных материалов и электроники. Потребовались бы годы работы и помощь множества людей.</div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span>Что такое первая космическая скорость?</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">Первая космическая скорость — это минимальная скорость, необходимая для выхода на круговую орбиту вокруг Земли. Для нашей планеты она составляет 7.9 км/с (28 440 км/ч). При этой скорости центробежная сила уравновешивает гравитацию.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Кнопки действий (исправленные) -->
+        <section class="section">
+            <h2 class="section-title">ИССЛЕДУЙТЕ БОЛЬШЕ</h2>
+            <div class="buttons-grid">
+
+                <button class="btn" onclick="showFormula()">
+                    <span>ФОРМУЛА ЦИОЛКОВСКОГО</span>
+                </button>
+
+                <button class="btn" onclick="animateRocket()">
+                    <span>ЗАПУСТИТЬ РАКЕТУ</span>
+                </button>
+
+                <button class="btn" onclick="toggleTheme()">
+                    <span id="themeLabel">СВЕТЛАЯ ТЕМА</span>
+                </button>
+
+                <button class="btn" onclick="showVisitStats()">
+                    <span>ПОКАЗАТЬ СТАТИСТИКУ</span>
+                </button>
+
+                <button class="btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                    <span>НАВЕРХ ↑</span>
+                </button>
+
+                <button class="btn" onclick="openModal('О ДОКТОРЕ КСЕНО', 'Доктор Ксено Хьюстон Уингфилд — один из главных антагонистов, а затем союзников в манге Dr. Stone.\n\nЕго девиз «ELEGANT» отражает философию: наука должна быть не только функциональной, но и изящной. Он презирает грубые решения.\n\nКсено — единственный человек в мире, кто может реально конкурировать с интеллектом Сэнку. Именно поэтому их союз для постройки лунной ракеты — самый мощный научный дуэт в истории каменного мира.', 'Характеристика персонажа')">
+                    <span>О КСЕНО</span>
+                </button>
+
+            </div>
+        </section>
+    </div>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <h3 class="footer-title">РАКЕТОСТРОЕНИЕ • БУДУЩЕЕ НАЧИНАЕТСЯ СЕГОДНЯ</h3>
+        <p class="footer-text">Создано с вдохновением от Доктора Ксено и его стремления к звёздам</p>
+        <div class="social-links">
+            <!-- Twitter/X -->
+            <a class="social-link" href="https://x.com" target="_blank" rel="noopener" title="Twitter / X">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L2.02 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+                <span class="social-label">X</span>
+            </a>
+            <!-- YouTube -->
+            <a class="social-link" href="https://youtube.com" target="_blank" rel="noopener" title="YouTube">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                </svg>
+                <span class="social-label">YouTube</span>
+            </a>
+            <!-- Telegram -->
+            <a class="social-link" href="https://t.me" target="_blank" rel="noopener" title="Telegram">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                </svg>
+                <span class="social-label">Telegram</span>
+            </a>
+            <!-- GitHub -->
+            <a class="social-link" href="https://github.com" target="_blank" rel="noopener" title="GitHub">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+                </svg>
+                <span class="social-label">GitHub</span>
+            </a>
+        </div>
+        <p style="opacity: 0.5; margin-top: 20px;">© 2026 ROCKET.SCI • Все права защищены</p>
+    </footer>
+
+    <!-- Модальное окно -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">✕</span>
+            <span class="modal-tag" id="modalTag">ИНФОРМАЦИЯ</span>
+            <h2 class="modal-title" id="modalTitle">ЗАГОЛОВОК</h2>
+            <div id="modalText"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== СЛОВАРЬ МОДАЛЬНЫХ ДАННЫХ (чтобы кавычки не ломали onclick) =====
+        const MODAL_DATA = {
+            nastavnik: {
+                tag: 'Связь через время',
+                title: 'НАСТАВНИК СЭНКУ',
+                text: 'Ксено был учёным NASA, который наставлял юного Сэнку в ракетостроении и физике через онлайн-переписку.\n\nОн отвечал на каждое письмо маленького Сэнку, передавая ему знания о ракетах, физике и науке. Это сделало Сэнку тем гением, которым он стал.\n\nКсено — один из немногих людей в мире, кто может реально сравниться по интеллекту с Сэнку. Их противостояние в каменном мире — столкновение двух величайших умов.'
+            },
+            novaya_amerika: {
+                tag: 'Технократия',
+                title: 'НОВАЯ АМЕРИКА',
+                text: 'После окаменения Ксено пробудился в каменном мире и, используя свои знания, создал технологически развитую цивилизацию на территории США.\n\nЕго "Новая Америка" достигла уровня 1950-х годов: радиосвязь, оружие, транспорт, промышленное производство. Он собрал вокруг себя людей с редкими навыками.\n\nВ отличие от Сэнку, Ксено считал, что наука должна быть привилегией избранных и инструментом контроля над обществом. Это стало причиной их конфликта.'
+            },
+            lunnaya_missiya: {
+                tag: 'Миссия Dr. Stone',
+                title: 'ЛУННАЯ МИССИЯ',
+                text: 'В финале манги Dr. Stone Ксено объединяется с Сэнку для реализации самого амбициозного проекта в истории каменного мира — строительства ракеты для полёта на Луну.\n\nЦель миссии — найти источник медузы, вызвавшей глобальное окаменение человечества 3700 лет назад. Только на Луне можно найти ответ.\n\nСоздание ракеты в условиях каменного мира стало вершиной научных достижений обоих гениев. Ксено наконец назвал проект Сэнку одним словом: "Elegant".'
+            }
+        };
+
+        function openModalKey(key) {
+            const d = MODAL_DATA[key];
+            if (d) openModal(d.title, d.text, d.tag);
+        }
+
+        // ===== КУРСОР =====
+        const cursor = document.getElementById('cursor');
+        const cursorFollower = document.getElementById('cursorFollower');
+        let mouseX = 0, mouseY = 0;
+        let followerX = -100, followerY = -100;
+        let cursorVisible = false;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            // Точный курсор без transition задержки
+            cursor.style.left = mouseX + 'px';
+            cursor.style.top = mouseY + 'px';
+            if (!cursorVisible) {
+                cursorVisible = true;
+                cursor.classList.add('visible');
+                cursorFollower.classList.add('visible');
+            }
+        });
+
+        document.addEventListener('mouseleave', () => {
+            cursor.classList.remove('visible');
+            cursorFollower.classList.remove('visible');
+            cursorVisible = false;
+        });
+
+        document.addEventListener('mouseenter', () => {
+            if (mouseX > 0) {
+                cursor.classList.add('visible');
+                cursorFollower.classList.add('visible');
+                cursorVisible = true;
+            }
+        });
+
+        // Плавный follower через RAF — без CSS transition на позицию
+        (function followLoop() {
+            followerX += (mouseX - followerX) * 0.11;
+            followerY += (mouseY - followerY) * 0.11;
+            cursorFollower.style.left = Math.round(followerX * 10) / 10 + 'px';
+            cursorFollower.style.top  = Math.round(followerY * 10) / 10 + 'px';
+            requestAnimationFrame(followLoop);
+        })();
+
+        // Hover на интерактивных элементах
+        function bindCursorHover() {
+            document.querySelectorAll('a, button, .card, .gallery-item, .accordion-header, .side-nav-dot, .social-link, .stat-card, .timeline-content, .logo, .modal-close').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    cursor.classList.add('hovered');
+                    cursorFollower.classList.add('hovered');
+                });
+                el.addEventListener('mouseleave', () => {
+                    cursor.classList.remove('hovered');
+                    cursorFollower.classList.remove('hovered');
+                });
+            });
+        }
+        bindCursorHover();
+
+        // ===== ЧАСТИЦЫ =====
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 50; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDelay = Math.random() * 15 + 's';
+            p.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(p);
+        }
+
+        // ===== ПРОГРЕСС СКРОЛЛА =====
+        window.addEventListener('scroll', () => {
+            const scrollPercent = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+            document.getElementById('scrollProgress').style.width = scrollPercent + '%';
+        });
+
+        // ===== АККОРДЕОН =====
+        document.querySelectorAll('.accordion-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const item = header.parentElement;
+                const wasActive = item.classList.contains('active');
+                document.querySelectorAll('.accordion-item').forEach(i => i.classList.remove('active'));
+                if (!wasActive) item.classList.add('active');
+            });
+        });
+
+        // ===== БОКОВАЯ НАВИГАЦИЯ =====
+        const sections = document.querySelectorAll('section[id]');
+        const navDots = document.querySelectorAll('.side-nav-dot');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                if (window.scrollY >= section.offsetTop - 300) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navDots.forEach(dot => {
+                dot.classList.remove('active');
+                if (dot.getAttribute('data-target') === '#' + current) dot.classList.add('active');
+            });
+        });
+
+        navDots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                document.querySelector(dot.getAttribute('data-target')).scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // ===== СЧЁТЧИКИ =====
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.querySelectorAll('.stat-number').forEach(stat => {
+                        animateCounter(stat, parseInt(stat.getAttribute('data-target')));
+                    });
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.stats').forEach(s => observer.observe(s));
+
+        function animateCounter(el, target) {
+            let current = 0;
+            const step = target / 80;
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                    el.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    el.textContent = Math.floor(current);
+                }
+            }, 20);
+        }
+
+        // ===== МОДАЛЬНОЕ ОКНО =====
+        function openModal(title, text, tag) {
+            document.getElementById('modalTitle').textContent = title || 'ИНФОРМАЦИЯ';
+            document.getElementById('modalTag').textContent = tag || 'ROCKET.SCI';
+            // Форматируем текст с переносами строк
+            const formatted = (text || '').replace(/\n/g, '<br>');
+            document.getElementById('modalText').innerHTML = formatted;
+            document.getElementById('modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // ===== РАКЕТА — АНИМАЦИЯ =====
+        let rocketLaunched = false;
+        function animateRocket() {
+            if (rocketLaunched) return;
+            rocketLaunched = true;
+            const rocket = document.getElementById('rocket');
+            rocket.style.transition = 'all 2.5s cubic-bezier(0.2, 0, 0.8, 1)';
+            rocket.style.transform = 'translate(-50%, -200vh) scale(0.3)';
+            rocket.style.opacity = '0';
+
+            setTimeout(() => {
+                rocket.style.transition = 'none';
+                rocket.style.transform = 'translate(-50%, 100vh) scale(1)';
+                rocket.style.opacity = '0.3';
+                setTimeout(() => {
+                    rocket.style.transition = 'all 1s ease-out';
+                    rocket.style.transform = 'translate(-50%, -50%)';
+                    rocket.style.opacity = '0.3';
+                    rocketLaunched = false;
+                }, 100);
+            }, 2600);
+        }
+
+        // ===== СМЕНА ТЕМЫ =====
+        let isLightTheme = false;
+        function toggleTheme() {
+            isLightTheme = !isLightTheme;
+            document.body.classList.toggle('light-theme', isLightTheme);
+            document.getElementById('themeLabel').textContent = isLightTheme ? 'ТЁМНАЯ ТЕМА' : 'СВЕТЛАЯ ТЕМА';
+            // Курсор меняет цвет через CSS body.light-theme .cursor
+        }
+
+        // ===== ФОРМУЛА ЦИОЛКОВСКОГО =====
+        function showFormula() {
+            const modalTag = 'Уравнение Мещерского';
+            const modalTitle = 'ФОРМУЛА ЦИОЛКОВСКОГО';
+            const modalContent = `
+                <div class="formula-box">Δv = v<sub>e</sub> × ln(m<sub>0</sub> / m<sub>1</sub>)</div>
+                <br>
+                <p style="opacity: 0.85; line-height: 1.8;">
+                    Уравнение ракеты, выведенное Константином Циолковским в 1903 году, — основа всей космонавтики. 
+                    Оно описывает, насколько может изменить скорость ракета при сгорании топлива.
+                </p>
+                <div class="formula-vars">
+                    <div class="formula-var"><strong>Δv</strong> — изменение скорости (м/с)</div>
+                    <div class="formula-var"><strong>v<sub>e</sub></strong> — скорость истечения газов</div>
+                    <div class="formula-var"><strong>m<sub>0</sub></strong> — начальная масса (с топливом)</div>
+                    <div class="formula-var"><strong>m<sub>1</sub></strong> — конечная масса (без топлива)</div>
+                    <div class="formula-var"><strong>ln</strong> — натуральный логарифм</div>
+                    <div class="formula-var"><strong>≈ 9.2 км/с</strong> для выхода на орбиту</div>
+                </div>
+            `;
+            document.getElementById('modalTag').textContent = modalTag;
+            document.getElementById('modalTitle').textContent = modalTitle;
+            document.getElementById('modalText').innerHTML = modalContent;
+            document.getElementById('modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // ===== СТАТИСТИКА ПОСЕЩЕНИЙ =====
+        function showVisitStats() {
+            const visits = parseInt(localStorage.getItem('rocket_visits') || '0') + 1;
+            localStorage.setItem('rocket_visits', visits);
+            const startTime = parseInt(localStorage.getItem('rocket_start') || Date.now());
+            if (!localStorage.getItem('rocket_start')) localStorage.setItem('rocket_start', startTime);
+            const minutes = Math.max(1, Math.round((Date.now() - startTime) / 60000));
+            const scrollDepth = Math.round((window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100);
+
+            document.getElementById('modalTag').textContent = 'Аналитика сессии';
+            document.getElementById('modalTitle').textContent = 'ВАША СТАТИСТИКА';
+            document.getElementById('modalText').innerHTML = `
+                <div class="stats-modal-grid">
+                    <div class="stats-modal-item">
+                        <div class="stats-modal-num">${visits}</div>
+                        <div class="stats-modal-label">Посещений сайта</div>
+                    </div>
+                    <div class="stats-modal-item">
+                        <div class="stats-modal-num">${minutes}</div>
+                        <div class="stats-modal-label">Минут на сайте</div>
+                    </div>
+                    <div class="stats-modal-item">
+                        <div class="stats-modal-num">${scrollDepth}%</div>
+                        <div class="stats-modal-label">Прокрутка страницы</div>
+                    </div>
+                    <div class="stats-modal-item">
+                        <div class="stats-modal-num">${document.querySelectorAll('.card').length}</div>
+                        <div class="stats-modal-label">Карточек изучено</div>
+                    </div>
+                </div>
+                <br>
+                <p style="opacity: 0.6; font-size: 0.95em; text-align: center;">
+                    Данные хранятся локально в вашем браузере
+                </p>
+            `;
+            document.getElementById('modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Фиксируем время начала
+        if (!localStorage.getItem('rocket_start')) {
+            localStorage.setItem('rocket_start', Date.now());
+        }
+
+        // ===== ПЛАВНОЕ ПОЯВЛЕНИЕ ЭЛЕМЕНТОВ =====
+        const fadeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '0';
+                    entry.target.style.transform = entry.target.classList.contains('timeline-item') 
+                        ? 'translateX(-30px)' : 'translateY(40px)';
+                    
+                    setTimeout(() => {
+                        entry.target.style.transition = 'all 0.7s ease-out';
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'none';
+                    }, 80);
+                    
+                    fadeObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.card, .timeline-item, .stat-card, .gallery-item').forEach(el => fadeObserver.observe(el));
+
+        // ===== 3D ПАРАЛЛАКС КАРТОЧЕК =====
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                card.style.transform = `translateY(-10px) rotateX(${-y * 10}deg) rotateY(${x * 10}deg)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        });
+
+        console.log('%c🚀 ROCKET.SCI', 'font-size: 24px; color: #fff; background: #000; padding: 12px 20px; font-family: monospace;');
+        console.log('%cВдохновлено Доктором Ксено из Dr. Stone', 'font-size: 13px; color: #888;');
+    </script>
+</body>
+</html>
